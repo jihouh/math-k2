@@ -1,15 +1,16 @@
-<!DOCTYPE html> 
+<!DOCTYPE html>
 <html lang="en">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
-    <title>Math Hero: Ultimate Challenge</title>
+    <title>Math Hero: Heguru Style</title>
     <link href="https://fonts.googleapis.com/css2?family=Comic+Neue:wght@400;700&display=swap" rel="stylesheet">
     <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
     <style>
         :root {
             --primary: #6B94FF; --secondary: #4ECDC4; --accent: #FFE66D;
-            --bg: #F7FFF7; --gray: #ddd; --purple: #a55eea; --red: #ff7675;
+            --bg: #F7FFF7; --gray: #f0f0f0; --purple: #a55eea; --red: #ff7675;
+            --grid-line: #eeeeee;
         }
 
         * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
@@ -37,8 +38,7 @@
 
         /* Top Right Stats */
         .stats-top-right {
-            position: absolute; top: 10px; right: 15px;
-            text-align: right; z-index: 10;
+            position: absolute; top: 10px; right: 15px; text-align: right; z-index: 10;
         }
         .stat-pill {
             background: white; padding: 4px 12px; border-radius: 20px;
@@ -47,6 +47,31 @@
         }
         .stat-pill.stars { color: var(--purple); border: 1.5px solid var(--purple); }
         .stat-pill.high-score { color: var(--red); border: 1.5px solid var(--red); }
+
+        /* Heguru 10-Grid Visuals */
+        .grid-container-wrapper { display: flex; justify-content: center; gap: 20px; width: 100%; margin: 10px 0; }
+        .heguru-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 50px);
+            grid-template-rows: repeat(5, 50px);
+            gap: 0;
+            border: 2px solid #ccc;
+            background: white;
+        }
+        .grid-cell {
+            width: 50px;
+            height: 50px;
+            border: 1px solid var(--grid-line);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.8rem;
+            position: relative;
+        }
+        .cross-out {
+            position: absolute; color: rgba(255, 0, 0, 0.7); font-weight: bold; font-size: 2rem;
+            z-index: 2; pointer-events: none;
+        }
 
         /* Motivational Quote Box */
         .quote-container {
@@ -57,25 +82,11 @@
         }
         .quote-text { color: #555; font-style: italic; font-size: 1.1rem; }
 
-        /* Grid Framework */
         .instruction-text {
-            font-size: 1.1rem; font-weight: bold; color: #444; margin-bottom: 10px;
+            font-size: 1.1rem; font-weight: bold; color: #444; margin-bottom: 5px;
             background: #fff; padding: 8px 15px; border-radius: 15px; width: 100%; text-align: center;
         }
-        .grid-frame {
-            display: grid; grid-template-columns: repeat(10, 1fr);
-            grid-auto-rows: 40px; gap: 4px; background: white;
-            padding: 8px; border: 2px solid #ccc; border-radius: 12px;
-            width: 100%; margin: 5px 0; justify-items: center; align-items: center;
-        }
-        .slot { display: flex; align-items: center; justify-content: center; font-size: 1.6rem; width: 100%; height: 100%; position: relative; }
-        .cross-out {
-            position: absolute; color: #FF4757; font-weight: bold; font-size: 1.2rem;
-            background: rgba(255,255,255,0.8); border: 1.5px solid red; border-radius: 50%;
-            width: 24px; height: 24px; display: flex; align-items: center; justify-content: center; z-index: 2;
-        }
 
-        /* Controls */
         .equation { font-size: 2.8rem; font-weight: bold; margin: 10px 0; color: #333; }
         .answer-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; width: 100%; }
         .num-btn { background: var(--accent); border: none; border-radius: 15px; padding: 18px; font-size: 1.6rem; font-weight: bold; cursor: pointer; box-shadow: 0 4px 0 #e6cc52; }
@@ -83,7 +94,6 @@
         .action-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; width: 100%; }
         .action-btn { height: 90px; border-radius: 20px; border: none; color: white; font-weight: 900; font-size: 18px; cursor: pointer; box-shadow: 0 4px 0 rgba(0,0,0,0.1); }
 
-        /* Toggle Switch Styling */
         .toggle-container { display: flex; align-items: center; justify-content: center; gap: 10px; margin-bottom: 10px; background: #eee; padding: 5px 15px; border-radius: 20px; font-size: 13px; }
         .switch { position: relative; display: inline-block; width: 34px; height: 18px; }
         .switch input { opacity: 0; width: 0; height: 0; }
@@ -91,8 +101,7 @@
         .slider:before { position: absolute; content: ""; height: 14px; width: 14px; left: 2px; bottom: 2px; background-color: white; transition: .4s; border-radius: 50%; }
         input:checked + .slider { background-color: var(--secondary); }
         input:checked + .slider:before { transform: translateX(16px); }
-        
-        /* Sticker Book */
+
         .sticker-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; width: 100%; }
         .sticker-slot { aspect-ratio: 1; background: white; border-radius: 12px; display: flex; flex-direction: column; align-items: center; justify-content: center; font-size: 1.8rem; border: 2px dashed #ccc; }
         .sticker-slot.earned { border: 2px solid var(--accent); background: #fffdf0; }
@@ -106,14 +115,11 @@
             <span id="top-stars" class="stat-pill stars">🌟 0</span>
             <span id="top-high-score" class="stat-pill high-score">⚡ High: 0</span>
         </div>
-
         <h1 style="color: var(--primary); margin-top: 10px;">Math Hero</h1>
-        
         <div class="quote-container" onclick="readQuoteOutLoud()">
             <div id="motivational-quote" class="quote-text">Believe in yourself!</div>
             <div style="font-size: 10px; color: #aaa; margin-top: 5px;">Tap to Hear</div>
         </div>
-        
         <div class="action-grid" style="margin-top: 15px;">
             <button class="action-btn" style="background: var(--primary);" onclick="showPage('add')">➕ Plus</button>
             <button class="action-btn" style="background: var(--secondary);" onclick="showPage('sub')">➖ Minus</button>
@@ -123,30 +129,30 @@
     </div>
 
     <div id="add-page" class="page">
-        <div class="instruction-text">Count all the objects!</div>
-        <div id="add-visual" style="width:100%"></div>
+        <div class="instruction-text">How many altogether?</div>
+        <div id="add-visual" class="grid-container-wrapper"></div>
         <div id="add-eqn" class="equation">?</div>
         <div class="answer-grid" id="add-answers"></div>
     </div>
 
     <div id="sub-page" class="page">
-        <div class="instruction-text" id="sub-instruction">Count what's left!</div>
+        <div class="instruction-text" id="sub-instruction">Take some away!</div>
         <div class="toggle-container">
             <span>Separate</span>
             <label class="switch"><input type="checkbox" id="sub-toggle" onchange="renderSub(true)"><span class="slider"></span></label>
             <span>Combined</span>
         </div>
-        <div id="sub-visual" style="width:100%"></div>
+        <div id="sub-visual" class="grid-container-wrapper"></div>
         <div id="sub-eqn" class="equation">?</div>
         <div class="answer-grid" id="sub-answers"></div>
     </div>
 
     <div id="challenge-page" class="page">
-        <div class="challenge-header" style="display:flex; justify-content: space-between; width:100%;">
+        <div style="display:flex; justify-content: space-between; width:100%; margin-bottom:10px;">
             <div id="timer" style="background: var(--red); color: white; padding: 8px 15px; border-radius: 12px; font-weight: bold;">⏱️ 1:00</div>
             <div id="streak" style="background: var(--secondary); color: white; padding: 8px 15px; border-radius: 12px; font-weight: bold;">🔥 0</div>
         </div>
-        <div id="chal-visual" style="width:100%"></div>
+        <div id="chal-visual" class="grid-container-wrapper"></div>
         <div id="chal-eqn" class="equation">?</div>
         <div class="answer-grid" id="chal-answers"></div>
     </div>
@@ -192,9 +198,8 @@
     }
 
     function readQuoteOutLoud() {
-        const text = document.getElementById('motivational-quote').innerText;
-        speak(text);
-        setTimeout(setRandomQuote, 2000);
+        speak(document.getElementById('motivational-quote').innerText);
+        setTimeout(setRandomQuote, 2500);
     }
 
     function updateStats() {
@@ -208,29 +213,30 @@
         document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
         document.getElementById(id + '-page').classList.add('active');
         if(document.getElementById('nav-'+id)) document.getElementById('nav-'+id).classList.add('active');
-
         if(id === 'home') updateStats();
         if(id === 'add') generateAdd();
         if(id === 'sub') generateSub();
         if(id === 'book') renderStickerBook();
     }
 
-    function createGridHTML(total, icon, toSub = 0, noX = false) {
-        let h = '<div class="grid-frame">';
-        const startX = total - toSub;
-        for(let i=0; i<total; i++) {
-            const isX = (i >= startX && !noX);
-            h += `<div class="slot">${icon}${isX ? '<span class="cross-out">❌</span>' : ''}</div>`;
+    // Heguru Grid Generator: Creates a 2x5 grid
+    function createHeguruGrid(count, icon, toSub = 0, noX = false) {
+        let h = '<div class="heguru-grid">';
+        const startX = count - toSub;
+        for(let i=0; i<10; i++) {
+            const hasIcon = i < count;
+            const isX = hasIcon && (i >= startX && !noX);
+            h += `<div class="grid-cell">${hasIcon ? icon : ''}${isX ? '<span class="cross-out">❌</span>' : ''}</div>`;
         }
         return h + '</div>';
     }
 
     function generateAdd() {
         const icon = stickerList[Math.floor(Math.random()*stickerList.length)];
-        const n1 = Math.floor(Math.random()*11);
-        const n2 = Math.floor(Math.random()*(11-n1)) + 1;
+        const n1 = Math.floor(Math.random()*6); // Max 5 for left grid
+        const n2 = Math.floor(Math.random()*5) + 1; // Max 5 for right grid
         currentProb = { type: 'add', n1, n2, ans: n1+n2, icon };
-        document.getElementById('add-visual').innerHTML = createGridHTML(n1, icon.char) + `<div style="text-align:center;">➕</div>` + createGridHTML(n2, icon.char);
+        document.getElementById('add-visual').innerHTML = createHeguruGrid(n1, icon.char) + `<div style="align-self:center; font-size:24px;">+</div>` + createHeguruGrid(n2, icon.char);
         document.getElementById('add-eqn').innerText = `${n1} + ${n2} = ?`;
         speak(`What is ${n1} plus ${n2}?`);
         renderButtons('add-answers');
@@ -238,7 +244,7 @@
 
     function generateSub() {
         const icon = stickerList[Math.floor(Math.random()*stickerList.length)];
-        const n1 = Math.floor(Math.random()*11) + 8;
+        const n1 = Math.floor(Math.random()*6) + 5; // Start with 5-10
         const n2 = Math.floor(Math.random()*(n1-1)) + 1;
         currentProb = { type: 'sub', n1, n2, ans: n1-n2, icon };
         renderSub(true);
@@ -247,34 +253,28 @@
     function renderSub(shouldSpeak = false) {
         const comb = document.getElementById('sub-toggle').checked;
         const icon = currentProb.icon.char;
-        document.getElementById('sub-instruction').innerText = comb ? "Count the ones without ❌" : "Take away the bottom group!";
+        document.getElementById('sub-instruction').innerText = comb ? "Count the ones without ❌" : "Take away the items!";
         document.getElementById('sub-visual').innerHTML = comb ? 
-            createGridHTML(currentProb.n1, icon, currentProb.n2) : 
-            `${createGridHTML(currentProb.n1, icon, 0, true)}<div style="text-align:center;">➖</div>${createGridHTML(currentProb.n2, icon, currentProb.n2)}`;
+            createHeguruGrid(currentProb.n1, icon, currentProb.n2) : 
+            `${createHeguruGrid(currentProb.n1, icon, 0, true)}<div style="align-self:center; font-size:24px;">-</div>${createHeguruGrid(currentProb.n2, icon, 0, true)}`;
         document.getElementById('sub-eqn').innerText = `${currentProb.n1} - ${currentProb.n2} = ?`;
         if(shouldSpeak) speak(`What is ${currentProb.n1} minus ${currentProb.n2}?`);
         renderButtons('sub-answers');
     }
 
     function startChallenge() {
-        currentScore = 0;
-        timeLeft = 60;
+        currentScore = 0; timeLeft = 60;
         showPage('challenge');
-        document.getElementById('streak').innerText = `🔥 0`;
         nextChallengeStep();
         timerInt = setInterval(() => {
             timeLeft--;
             document.getElementById('timer').innerText = `⏱️ 0:${timeLeft < 10 ? '0' : ''}${timeLeft}`;
             if(timeLeft <= 0) {
                 clearInterval(timerInt);
-                if(currentScore > highScore) {
-                    highScore = currentScore;
-                    localStorage.setItem('mathHighScore', highScore);
-                }
-                stars += currentScore;
-                localStorage.setItem('mathStars', stars);
+                if(currentScore > highScore) { highScore = currentScore; localStorage.setItem('mathHighScore', highScore); }
+                stars += currentScore; localStorage.setItem('mathStars', stars);
                 confetti({ particleCount: 150, spread: 100 });
-                alert(`Time's up! You got ${currentScore} points!`);
+                alert(`Challenge Over! You earned ${currentScore} stars!`);
                 showPage('home');
             }
         }, 1000);
@@ -284,16 +284,14 @@
         const type = Math.random() > 0.5 ? 'add' : 'sub';
         const icon = stickerList[Math.floor(Math.random()*stickerList.length)];
         if(type === 'add') {
-            const n1 = Math.floor(Math.random()*11);
-            const n2 = Math.floor(Math.random()*6)+1;
+            const n1 = Math.floor(Math.random()*6), n2 = Math.floor(Math.random()*5)+1;
             currentProb = { type: 'chal', ans: n1+n2, icon };
-            document.getElementById('chal-visual').innerHTML = createGridHTML(n1, icon.char) + `<div style="text-align:center;">➕</div>` + createGridHTML(n2, icon.char);
+            document.getElementById('chal-visual').innerHTML = createHeguruGrid(n1, icon.char) + `<div style="align-self:center;">+</div>` + createHeguruGrid(n2, icon.char);
             document.getElementById('chal-eqn').innerText = `${n1} + ${n2} = ?`;
         } else {
-            const n1 = Math.floor(Math.random()*11)+5;
-            const n2 = Math.floor(Math.random()*(n1-1))+1;
+            const n1 = Math.floor(Math.random()*6)+5, n2 = Math.floor(Math.random()*(n1-1))+1;
             currentProb = { type: 'chal', ans: n1-n2, icon };
-            document.getElementById('chal-visual').innerHTML = createGridHTML(n1, icon.char, n2);
+            document.getElementById('chal-visual').innerHTML = createHeguruGrid(n1, icon.char, n2);
             document.getElementById('chal-eqn').innerText = `${n1} - ${n2} = ?`;
         }
         renderButtons('chal-answers');
@@ -303,7 +301,7 @@
         const div = document.getElementById(cid); div.innerHTML = '';
         let opts = [currentProb.ans];
         while(opts.length < 3) {
-            let f = Math.floor(Math.random()*21);
+            let f = Math.floor(Math.random()*16);
             if(!opts.includes(f)) opts.push(f);
         }
         opts.sort((a,b)=>a-b).forEach(o => {
@@ -313,7 +311,7 @@
                 if(o === currentProb.ans) {
                     if(currentProb.type === 'chal') {
                         currentScore++; document.getElementById('streak').innerText = `🔥 ${currentScore}`;
-                        confetti({ particleCount: 30, spread: 50, origin: { y: 0.8 } });
+                        confetti({ particleCount: 20, origin: { y: 0.8 } });
                         nextChallengeStep();
                     } else {
                         stars++;
@@ -339,7 +337,7 @@
 
     function speak(t) { window.speechSynthesis.cancel(); window.speechSynthesis.speak(new SpeechSynthesisUtterance(t)); }
     
-    // Initialization
+    // Init
     setRandomQuote();
     showPage('home');
 </script>
